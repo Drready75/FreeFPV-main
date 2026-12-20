@@ -1,0 +1,46 @@
+#!/bin/sh
+# ============================================================
+# FreeFPV — garde-fou pre-push.
+#
+# BUG FONDATEUR (2026-12-20) : un force-push a été nécessaire pour
+# corriger une fuite de données (dumps, captures, clés) publiée par
+# erreur. Le force-push réécrit l'historique public : il ne doit pas
+# être possible par accident, et jamais par l'IA.
+#
+# Refuse : force-push vers main, suppression de main.
+# Laisse passer : push normal (fast-forward) vers main.
+#
+# Complément : le ruleset GitHub « Block force pushes » bloque le
+# force-push côté serveur. Ce hook le bloque côté machine.
+# ============================================================
+
+remote="$1"
+url="$2"
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+    case "$remote_ref" in
+        refs/heads/main)
+            # Suppression de main : sha local tout à zéro.
+            case "$local_sha" in
+                *[!0]*) : ;;
+                *)
+                    echo "REFUSÉ : suppression de main interdite (garde-fou pre-push FreeFPV)."
+                    exit 1
+                    ;;
+            esac
+            # Premier push (main distante inexistante) : autorisé.
+            case "$remote_sha" in
+                *[!0]*) : ;;
+                *) continue ;;
+            esac
+            # Force-push = le sha distant n'est pas un ancêtre du sha local.
+            if ! git merge-base --is-ancestor "$remote_sha" "$local_sha" 2>/dev/null; then
+                echo "REFUSÉ : force-push vers main (garde-fou pre-push FreeFPV)."
+                echo "Le force-push réécrit l'historique public : interdit par accident."
+                exit 1
+            fi
+            ;;
+    esac
+done
+
+exit 0
