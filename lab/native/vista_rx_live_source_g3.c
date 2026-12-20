@@ -177,11 +177,16 @@ static void *g3_reader(void *arg) {
         s->failed = 1;
         return NULL;
     }
+    int first = 1;
+    int timeouts = 0;
     while (!s->stop && s->remaining > 0) {
         uint32_t want = s->remaining < LIVE_READ_CHUNK ? (uint32_t)s->remaining : LIVE_READ_CHUNK;
         int n = bulk_xfer(s->fd, ODJI_EP_IN, buf, want, 500);
         if (n < 0) {
-            if (errno == ETIMEDOUT) continue;
+            if (errno == ETIMEDOUT) {
+                if (++timeouts == 1) fputs("g3 source: bulk IN timeout (waiting for data)\n", stderr);
+                continue;
+            }
             fprintf(stderr, "g3 source: bulk IN error: %s\n", strerror(errno));
             s->failed = 1;
             break;
@@ -189,8 +194,14 @@ static void *g3_reader(void *arg) {
         if (n == 0) continue;
         ring_put(s, buf, (size_t)n);
         s->remaining -= (uint64_t)n;
+        if (first) {
+            fprintf(stderr, "g3 source: first bulk read %d bytes\n", n);
+            first = 0;
+        }
     }
     free(buf);
+    fprintf(stderr, "g3 source: reader exit written=%llu remaining=%llu failed=%d\n",
+            (unsigned long long)s->written, (unsigned long long)s->remaining, s->failed);
     return NULL;
 }
 
