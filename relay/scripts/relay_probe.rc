@@ -1,0 +1,4 @@
+service relay_probe /system/bin/sh /data/local/tmp/relay_probe.sh
+    disabled
+    oneshot
+    seclabel u:r:dji_services:s0

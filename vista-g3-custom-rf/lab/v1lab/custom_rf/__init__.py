@@ -1,0 +1,86 @@
+"""Host-only custom-RF protocol and baseband simulation.
+
+This package has no device, network, radio-control, or transmit backend.
+"""
+
+from .burst import (
+    FAST_BURST_PREAMBLE_SAMPLES,
+    BurstDecodeError,
+    BurstMetrics,
+    DecodedBurst,
+    decode_fast_burst,
+    encode_fast_burst,
+    synchronization_preamble,
+    training_carriers,
+)
+from .framing import (
+    MAX_CRF1_AU_BYTES,
+    MAX_CRF1_BUFFERED_OBJECTS,
+    MAX_CRF1_DATA_SHARDS,
+    MAX_CRF1_RAW_PACKET_BYTES,
+    MAX_CRF1_SHARD_BYTES,
+    AccessUnitReassembler,
+    Crf1Packet,
+    fragment_access_unit,
+)
+from .interlock import (
+    DENY_NO_TX_BACKEND,
+    REQUESTED_MAX_TX_POWER_MW,
+    REQUESTED_POWER_LABEL,
+    REQUESTED_STOCK_POWER_LEVEL,
+    REQUESTED_TEST_MODE,
+    TxDecision,
+    request_transmit,
+)
+from .phy import (
+    FAST_TEST_PROFILE,
+    HYPOTHESIS_30M72_2048,
+    OfdmProfile,
+    ThroughputEstimate,
+    add_awgn,
+    apply_cfo,
+    apply_timing_offset,
+    calculate_throughput,
+    demap_symbols,
+    map_bits,
+    ofdm_demodulate,
+    ofdm_modulate,
+)
+
+__all__ = [
+    "AccessUnitReassembler",
+    "BurstDecodeError",
+    "BurstMetrics",
+    "Crf1Packet",
+    "DENY_NO_TX_BACKEND",
+    "DecodedBurst",
+    "FAST_BURST_PREAMBLE_SAMPLES",
+    "FAST_TEST_PROFILE",
+    "HYPOTHESIS_30M72_2048",
+    "MAX_CRF1_AU_BYTES",
+    "MAX_CRF1_BUFFERED_OBJECTS",
+    "MAX_CRF1_DATA_SHARDS",
+    "MAX_CRF1_RAW_PACKET_BYTES",
+    "MAX_CRF1_SHARD_BYTES",
+    "OfdmProfile",
+    "REQUESTED_MAX_TX_POWER_MW",
+    "REQUESTED_POWER_LABEL",
+    "REQUESTED_STOCK_POWER_LEVEL",
+    "REQUESTED_TEST_MODE",
+    "ThroughputEstimate",
+    "TxDecision",
+    "add_awgn",
+    "apply_cfo",
+    "apply_timing_offset",
+    "calculate_throughput",
+    "decode_fast_burst",
+    "demap_symbols",
+    "encode_fast_burst",
+    "fragment_access_unit",
+    "map_bits",
+    "ofdm_demodulate",
+    "ofdm_modulate",
+    "request_transmit",
+    "synchronization_preamble",
+    "training_carriers",
+]

@@ -1,0 +1,21 @@
+diff --git a/sdr/s2_ap_hook.c b/sdr/s2_ap_hook.c
+index c61dd23..202fd75 100644
+--- a/sdr/s2_ap_hook.c
++++ b/sdr/s2_ap_hook.c
+@@ -2402,7 +2402,15 @@ static uint32_t run_iq_capture(uint32_t cfg, uint32_t len, uint32_t ant_mask, ui
+     dcache_invalidate_range(IQ_DUMP_DST, len);
+ 
+     if (out_st) *out_st = wrapped ? (st | 1u) : st;
+-    return len;
++    /* Fail closed: when the dump engine never starts, the fixed destination
++     * still contains the prior capture.  Report zero bytes instead of sending
++     * stale RF data as a fresh full-length snapshot.  If progress was partial,
++     * expose only complete 8-byte Sparrow2 sample frames. */
++    if (!started) return 0u;
++    uint32_t filled = wrapped ? len
++                    : (st >= IQ_DUMP_DST) ? (st - IQ_DUMP_DST) : 0u;
++    if (filled > len) filled = len;
++    return filled & ~7u;
+ }
+ 
+ static void odji_sdr_task(void *arg)

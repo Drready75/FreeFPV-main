@@ -1,0 +1,71 @@
+{
+  "observed_utc": "2026-12-12T01:37:48Z",
+  "device": {"product": "e3t_zv902", "build_incremental": "38460"},
+  "scope": "All three regular files listed under /data/local/tmp/odji, plus the control utility at /data/local/tmp/s2_usb3_ctl. SHA-256 values for these four files came from the device.",
+  "device_files": [
+    {
+      "path": "/data/local/tmp/odji/rf-switch.log",
+      "bytes": 2230,
+      "sha256": "d55bee8e5170b61873a9ea5223357d9cb010d1a391950c656286d484b830e339",
+      "finding": "Runtime log; point-in-time digest only."
+    },
+    {
+      "path": "/data/local/tmp/odji/s2_ap_hook_g3.bin",
+      "bytes": 16152,
+      "sha256": "c614f8cd6f3066121b5f7644705ab94a0f264d12f410a7b200c68fc95626d885",
+      "matches": ["work/hook-test-20261210T185321Z/original-device-hook.bin"],
+      "finding": "Matches the original device backup and the recorded post-test restoration. This identifies the historical device file, not its upstream build or any image currently in RAM."
+    },
+    {
+      "path": "/data/local/tmp/odji/s2_rf_switch.sh",
+      "bytes": 16617,
+      "sha256": "65aba8ced556e866f0cc7350663a6903aa19d46d268b5d3f85236800747290bd",
+      "matches": ["ref/AnalG3N/sdr/s2_rf_switch.sh", "ref/AnalG3N/installer/payload/s2_rf_switch.sh"],
+      "finding": "Matches both working-tree files and both committed file contents at the reference revision."
+    },
+    {
+      "path": "/data/local/tmp/s2_usb3_ctl",
+      "bytes": 25416,
+      "sha256": "0b929ce60276d5490b3c7c0945c324fff6c91057d0ed451199cbbd9aa066e1e7",
+      "matches": [],
+      "finding": "A host-side reproducible build of the committed USB client source matches this exact executable. The prebuilt installer used another compiler and has a different digest. See control_utility_comparison.reproducible_build."
+    }
+  ],
+  "reference_revision": {"checkout": "ref/AnalG3N", "commit": "2365b059a5ed05131f2b75d527f570982824c94f", "shallow": true},
+  "local_references": [
+    {"path": "work/hook-test-20261210T185321Z/original-device-hook.bin", "bytes": 16152, "sha256": "c614f8cd6f3066121b5f7644705ab94a0f264d12f410a7b200c68fc95626d885", "role": "December 10 device backup"},
+    {"path": "ref/AnalG3N/sdr/s2_ap_hook_g3.bin", "bytes": 16188, "sha256": "6b160b65e8a97f409cec738ceabd83c734ccea0a8816049c00751182f9d6f64d", "role": "Local patched test image; not a committed binary at this sdr/ path in the reference revision"},
+    {"path": "ref/AnalG3N/installer/payload/s2_ap_hook_g3.bin", "bytes": 16103, "sha256": "90e5cc01fd2d23bcf8aac67eadee678c56ea51c2b6ddcc2fbad9d1a8fafecb18", "role": "Committed installer hook; a third distinct binary"},
+    {"path": "ref/AnalG3N/sdr/s2_rf_switch.sh", "bytes": 16617, "sha256": "65aba8ced556e866f0cc7350663a6903aa19d46d268b5d3f85236800747290bd", "role": "Committed script"},
+    {"path": "ref/AnalG3N/installer/payload/s2_rf_switch.sh", "bytes": 16617, "sha256": "65aba8ced556e866f0cc7350663a6903aa19d46d268b5d3f85236800747290bd", "role": "Committed installer script"},
+    {"path": "ref/AnalG3N/installer/payload/s2_usb3_ctl", "bytes": 25184, "sha256": "003a8e44712818dffa90ca89de00e5fb0d32d03f30a69fb7e11647ccea4bfdb9", "role": "Committed installer utility"}
+  ],
+  "historical_evidence": [
+    "work/hook-test-20261210T185321Z/manifest.txt:1-7",
+    "research/live_session_20261210.md:134-141"
+  ],
+  "control_utility_comparison": {
+    "reproducible_build": {
+      "revision": "2365b059a5ed05131f2b75d527f570982824c94f",
+      "source": "sdr/s2_usb3_ctl.c",
+      "source_sha256": "e5bb1e5d19c2808406e994e3172cf83e28d72002b06f12a62386bccdbcfca42a",
+      "recipe": "sdr/build.sh (AArch64 client configuration only)",
+      "recipe_sha256": "78af0cb3dddf9947557ae5c0f6227f5d7d44c68a2f4eafee3dc0175677751018",
+      "compiler": "Android NDK Clang 21.0.0, build 16134705, revision r574158c; LLD 21.0.0",
+      "installer_compiler": "Android Clang 19.0.1, build 13624864, revision r530567e; LLD 19.0.1",
+      "bytes": 25416,
+      "sha256": "0b929ce60276d5490b3c7c0945c324fff6c91057d0ed451199cbbd9aa066e1e7",
+      "result": "Exact match to the entire on-device file. Host output was hashed in memory, not run or deployed. This establishes a source/build match, not who originally installed the file or the state of the modem."
+    },
+    "upstream": "0x796935/AnalG3N on GitHub",
+    "path": "installer/payload/s2_usb3_ctl",
+    "revisions_returned_by_default_branch_path_history": [
+      {"commit": "c739df3bd9ada8ecdf81e3d9bd969cd98bdaeb77", "bytes": 25184, "sha256": "003a8e44712818dffa90ca89de00e5fb0d32d03f30a69fb7e11647ccea4bfdb9"},
+      {"commit": "cf433914ed52600ea03fbd384ede8a7932fbe4c4", "bytes": 25168, "sha256": "ba66dbbadfce9d291b732a7ddd58ec6253bec95a4448d6c73501d7cf7a7ad1f2"}
+    ],
+    "elf": "Both the on-device utility and the checked-out installer utility are ELF64 AArch64. Their .rodata sections match, but the .text sections differ. This does not establish the cause or origin of the difference.",
+    "device_text": {"bytes": 21220, "sha256": "734c1d72c502343170668c8412481e0ef8d24a021914b2e7379fbb03be5b38c1"},
+    "installer_text": {"bytes": 21140, "sha256": "dc39d4c03b4fe5564ffb09b81392f66d254954b05fbd2cd19f9dc3a8c3817bd8"}
+  },
+  "search_limits": "The binary comparison used regular files of matching sizes under the workspace, excluding Git metadata, secrets, virtual environments, node_modules, and Python caches. The Git object comparison covered locally reachable objects named s2_usb3_ctl or s2_ap_hook_g3.bin in the shallow AnalG3N checkout. This does not cover all upstream releases."
+}

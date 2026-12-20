@@ -1,0 +1,18 @@
+layer,property,vista_evidence,g3_evidence,status,confidence
+RF,channel index,Telemetry DlFreq is the same integer as the G3 tune word nf. Observed values include 2584 and 2509.,G3 tune uses nf with MHz = nf + 3186.5.,Partial,medium
+RF,reported bandwidth 5,ARM maps reported code 5 to the widest TBS row. It is not a 5 MHz LTE mode.,DSP string rejects DL 5M sync as a mode. That does not identify the wide-row receive configuration.,Partial,medium
+PHY,2048-point FFT and CP 144/160,dsp_X450.bin type-2 0x274ac column: sizes include 2048; paired lengths 144 and 160.,dsp_BLLK.bin type-2 0x169a4 has the same 2048 column and the same 144/160 pair.,Partial,high
+PHY,waveform actually on the air,The 53 IQ files do not show that prefix above the noise control.,No independent G3 capture shows it either. The IQ files are G3 recordings of Vista.,Mismatch,high
+PHY,occupied subcarriers,Not recovered. 1092 and 1356 were capture hypotheses and failed a constellation null.,Not recovered.,Unknown,high
+PHY,modulation map,MCS 22 selects ARM class 2. QAM labels are not instruction-proven.,CalModuBits exists. No shared constellation map was recovered.,Unknown,medium
+Sync,reference sequence generator,Vista string is invalid rs type. The sequence is not a stored Zadoff-Chu table. RS_Gen was not decoded.,G3 strings name RS_Gen and AlgoSyncRsCheck. The body was not decoded. Two of 30 nearby pointers are proved instruction starts.,Unknown,high
+Sync,payload scrambler,The only Gold generator builds a 40-step hop schedule. No symbol XOR was found.,No descram or scrambler string in the CP image.,Unknown,high
+FEC,turbo QPP f1,cp_X451.bin has the 188 LTE f1 halfwords.,l1c_BLLK.bin has the same 188 halfwords at file 0x472f0.,Partial,high
+FEC,turbo QPP f2,The f2 prefix follows f1 in cp_X451.bin.,The same prefix matches for 70 halfwords and then differs. The full f2 table is not established.,Partial,medium
+FEC,transport-block size,ARM lookup yields 39232 or 34776 bits. The selector is runtime MMIO.,39232 is absent. 34776 occurs once in cp_BLLK.bin and is not a TBS map.,Unknown,high
+FEC,rate match and CRC attachment,Permutation and a CRC16 table exist. Attachment and E are unread.,Not recovered.,Unknown,medium
+MAC,frame parser,Diagnostics name header middle and tail packets. Field layout is unread.,mac_rx consumes 16-byte pointer-and-length records for queue 0x0905. That is not shown to be the Vista header.,Unknown,medium
+Fragmentation,reassembly,Not recovered.,Not recovered.,Unknown,high
+Media,video framing,MAC_MEDIA_TX class layout is unresolved.,A 16-byte libwlm liveview header is recovered for G3's own path. It is not shown to parse Vista.,Unknown,medium
+Product,stock personality switch,Vista is Pigeon / Air Unit V1.,fw1600 compatibility table has no Pigeon or Vista entry.,Mismatch,high
+Acquisition,continuous IQ,Not applicable.,G3 IQ commands freeze one 1310720-byte buffer and then copy it. They do not emit a longer continuous record.,Mismatch,high

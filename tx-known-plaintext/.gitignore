@@ -1,0 +1,9 @@
+# Pulled plaintext video, and any key/IV material dropped here for a match.
+# Never commit these.
+runs/
+*.key
+*.iv
+*.val
+*.h264
+*.264
+__pycache__/

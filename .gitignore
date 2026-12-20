@@ -1,0 +1,81 @@
+# ============================================================
+# FreeFPV — fichiers qui ne doivent JAMAIS être publiés.
+# Règle de publication : ne publier que le code source et les
+# docs texte. Tout ce qui suit est local/privé.
+# ============================================================
+
+# --- Dossiers privés / artefacts locaux ---
+/captures/
+/dumps/
+/firmware/
+/secrets/
+/work/
+qwen/
+/vista-g3-custom-rf/integrations/
+
+# --- Checkouts tiers (jamais vendus dans le repo) ---
+/external/
+/ref/
+/tinkerglass/
+/vista-goggles-relay/third_party/
+
+# --- Clés et secrets ---
+*.key
+*.pem
+*.p12
+*.jks
+keytest.sh
+
+# --- Firmware et images ---
+*.bin
+*.sig
+*.img
+*.elf
+*.dat
+
+# --- Captures RF et données de signal ---
+*.iq
+*.npy
+*.npz
+*.h264
+*.264
+*.raw
+
+# --- Artefacts compilés ---
+__pycache__/
+*.pyc
+*.pyo
+*.so
+*.o
+*.ko
+dist/
+build/
+
+# --- Binaires natifs compilés (sans extension) ---
+tools/native/dvtap
+tools/native/dvtap_dyn
+tools/native/dvtap_uav
+tools/native/pmemdump
+tools/native/procpeek
+vista-goggles-relay/payload/v1_tap
+
+# --- Médias personnels ---
+*.mp4
+*.png
+*.jpg
+*.jpeg
+*.gif
+
+# --- Archives ---
+*.zip
+*.gz
+*.tgz
+*.tar
+
+# --- Artefacts divers ---
+l1c_*.ini
+/new.md
+
+# --- Système ---
+.DS_Store
+Thumbs.db

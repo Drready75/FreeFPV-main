@@ -1,0 +1,106 @@
+{
+  "model": {
+    "version": 1,
+    "fft_size": 2048,
+    "pilot_symbol": 3,
+    "bin_ranges": [
+      [
+        1,
+        600
+      ],
+      [
+        -600,
+        -1
+      ]
+    ],
+    "primary_tones_mod_10": [
+      0,
+      1,
+      2,
+      3,
+      6,
+      7,
+      8,
+      9
+    ],
+    "bit_order": [
+      "I<0",
+      "Q<0"
+    ],
+    "period": 111,
+    "positive_chip_range": [
+      0,
+      960
+    ],
+    "negative_chip_range": [
+      960,
+      1920
+    ],
+    "symbol_word_roll": [
+      0,
+      33
+    ],
+    "mask_offset": [
+      0,
+      1920
+    ],
+    "mask_forward_taps": [
+      0,
+      1,
+      2,
+      4,
+      5,
+      6,
+      32,
+      33
+    ],
+    "mask_degree": 62,
+    "mask_nc": 1600,
+    "info_bits": 37,
+    "generators_octal": [
+      "0o133",
+      "0o171",
+      "0o165"
+    ],
+    "branch_order": [
+      0,
+      1,
+      2
+    ],
+    "column_order": "bit_reverse_5(i) XOR 1",
+    "filler_positions": 27,
+    "crc_full_polynomial": "0x19b",
+    "crc_init": 0,
+    "crc_xorout": 0,
+    "crc_reflected": false,
+    "min_positive_agreement": 0.94,
+    "random_control_seed": 111
+  },
+  "gold_seed": "0x30000a18",
+  "sources": [
+    {
+      "name": "ant2.iq",
+      "sha256": "812aa6d645bfb343d97ebbfe99c0f42b401fdba3f1c6aba924b1cfcb451a2e69"
+    },
+    {
+      "name": "ant3.iq",
+      "sha256": "15b5358b7d5e10c03c2f0e54a5a25462d605a9cffb80d019df3fed1d183cf978"
+    },
+    {
+      "name": "pair05.iq",
+      "sha256": "0333b0a6d67789441d3d9c5bbf4c2b48917c96b523c3e0bb7ffca71e87218565"
+    },
+    {
+      "name": "rx0.iq",
+      "sha256": "76990658bb6fe25b00eb1ed2867a4c33e9ecf17356e5547ca72869a8a3e7a34e"
+    },
+    {
+      "name": "rx1.iq",
+      "sha256": "5499334e8d7e03cbb75c954b5507dc7bde5d24765e7265090cc25b21deae20ce"
+    }
+  ],
+  "rows_by_symbol": [
+    2,
+    4
+  ]
+}

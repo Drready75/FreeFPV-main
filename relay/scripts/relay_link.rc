@@ -1,0 +1,5 @@
+on property:debug.relay.go=1
+    write /sys/kernel/config/usb_gadget/g1/UDC ""
+    rm /sys/kernel/config/usb_gadget/g1/configs/c.1/f9
+    symlink /sys/kernel/config/usb_gadget/g1/functions/ffs.bulk1 /sys/kernel/config/usb_gadget/g1/configs/c.1/f9
+    write /sys/kernel/config/usb_gadget/g1/UDC f9100000.usb
