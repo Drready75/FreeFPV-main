@@ -171,7 +171,10 @@ static int sequence_number(const char *s, uint16_t *value) {
  * (host build) this keeps the historical no_internal_source answer. */
 static int live_mode(unsigned long max_spans) {
     vista_rx_live_source source;
-    uint64_t want = max_spans ? (uint64_t)max_spans * VISTA_SPAN_MIN_SAMPLES : 0;
+    /* The USB reader can get ahead of the first poll; the producer then starts
+     * at the current write cursor and skips a partial block.  Ask for two extra
+     * spans so --spans N still yields N spans of data. */
+    uint64_t want = max_spans ? (uint64_t)(max_spans + 2) * VISTA_SPAN_MIN_SAMPLES : 0;
     if (!vista_rx_live_source_open(&source, want)) {
         puts("{\"receiver\":\"VistaRX\",\"mode\":\"live\",\"status\":\"no_internal_source\",\"clear_frames\":0}");
         return 3;
@@ -189,6 +192,7 @@ static int live_mode(unsigned long max_spans) {
         const uint32_t span = VISTA_SPAN_MIN_SAMPLES;
         uint64_t first = 0;
         vista_rx_decoder *decoder = NULL;
+        unsigned pending_loops = 0;
         rc = 0;
         for (;;) {
             if (max_spans && spans_done >= max_spans) break;
@@ -204,10 +208,13 @@ static int live_mode(unsigned long max_spans) {
             vista_rx_span_info info;
             vista_rx_span_status status = vista_rx_consumer_poll(consumer, 0, &info);
             if (status == VISTA_SPAN_PENDING) {
+                /* No progress for ~30 s: stop and report what was received. */
+                if (++pending_loops > 30000u) { rc = 0; break; }
                 struct timespec nap = {0, 1000000}; /* 1 ms */
                 nanosleep(&nap, NULL);
                 continue;
             }
+            pending_loops = 0;
             int ok = vista_rx_decoder_finish(decoder, status, &info);
             if (ok) {
                 vista_rx_decode_counts counts = {0};
