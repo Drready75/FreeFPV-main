@@ -200,14 +200,18 @@ static int live_mode(unsigned long max_spans) {
         uint64_t first = 0;
         vista_rx_decoder *decoder = NULL;
         unsigned pending_loops = 0;
+        const char *lane_env = getenv("VISTARX_LANE");
+        const char *pilot_env = getenv("VISTARX_PILOT");
+        int lane = (lane_env && lane_env[0] == '1') ? 1 : 0;
+        int pilot = (pilot_env && pilot_env[0] == '0') ? 0 : 1;
         rc = 0;
         for (;;) {
             if (max_spans && spans_done >= max_spans) break;
             if (vista_rx_producer_poll(producer) < 0) { rc = 1; break; }
             if (!decoder) {
-                decoder = vista_rx_decoder_create(first, span, 0, report_live_transport, NULL);
+                decoder = vista_rx_decoder_create(first, span, lane, report_live_transport, NULL);
                 if (!decoder ||
-                    !vista_rx_consumer_begin(consumer, first, span, 0, 1, vista_rx_decoder_on_grant, decoder)) {
+                    !vista_rx_consumer_begin(consumer, first, span, lane, pilot, vista_rx_decoder_on_grant, decoder)) {
                     rc = 1;
                     break;
                 }
