@@ -191,6 +191,7 @@ static int live_mode(unsigned long max_spans) {
     vista_rx_consumer *consumer = queue ? vista_rx_consumer_create(queue) : NULL;
     unsigned long spans_done = 0;
     unsigned complete = 0, losses = 0, truncated = 0;
+    unsigned long grants_total = 0, loss_flags = 0;
     unsigned verified = 0;
     int rc = 1;
 
@@ -221,6 +222,8 @@ static int live_mode(unsigned long max_spans) {
                 continue;
             }
             pending_loops = 0;
+            grants_total += info.grants;
+            if (status == VISTA_SPAN_LOSS) loss_flags |= info.loss_before;
             int ok = vista_rx_decoder_finish(decoder, status, &info);
             if (ok) {
                 vista_rx_decode_counts counts = {0};
@@ -247,9 +250,10 @@ static int live_mode(unsigned long max_spans) {
     }
 
     printf("{\"event\":\"live_complete\",\"spans\":%lu,\"complete\":%u,\"loss\":%u,\"truncated\":%u,"
-           "\"verified_transports\":%u,\"producer_overflows\":%llu,\"producer_dropped\":%llu,"
+           "\"grants\":%lu,\"loss_flags\":%lu,\"verified_transports\":%u,"
+           "\"producer_overflows\":%llu,\"producer_dropped\":%llu,"
            "\"clear_frames\":0}\n",
-           spans_done, complete, losses, truncated, verified,
+           spans_done, complete, losses, truncated, grants_total, loss_flags, verified,
            (unsigned long long)vista_rx_producer_overflows(producer),
            (unsigned long long)vista_rx_producer_dropped_samples(producer));
     fflush(stdout);
