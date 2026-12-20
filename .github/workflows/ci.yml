@@ -17,3 +17,21 @@ jobs:
         run: |
           export FREEFPV_FICHIERS="$(git ls-files)"
           sh .githooks/pre-commit
+
+  syntaxe:
+    # Kit §15 étape 5 : le filet minimum — la syntaxe de tout le Python suivi.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Syntaxe Python (tous les .py suivis)
+        run: |
+          set -e
+          while IFS= read -r f; do
+            python3 -m py_compile "$f"
+          done < <(git ls-files '*.py')
+          echo "Syntaxe Python OK."
