@@ -35,3 +35,16 @@ jobs:
             python3 -m py_compile "$f"
           done < <(git ls-files '*.py')
           echo "Syntaxe Python OK."
+
+  version:
+    # Kit §15 étape 8 : cohérence des sources de version (VERSION + README).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Cohérence de version
+        run: python3 tools/check_version.py

@@ -1,5 +1,7 @@
 # FreeFPV: Caddx Vista / DJI Air Unit V1 → DJI Goggles 3
 
+**Version courante : `0.1.0`**
+
 Research toward a **native, receive-only, direct-RF** Vista / DJI FPV Air Unit
 V1 receiver on DJI Goggles 3 (`zv902`, firmware `01.00.1600`). The target is no
 relay, no transmitter modification, no persistent radio firmware change, and no

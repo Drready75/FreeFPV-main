@@ -14,6 +14,7 @@ sans modifier l'émetteur, sans changement persistant du firmware radio**.
 - Licence : **MIT** (voir `LICENSE`) ; `integrations/tinkerglass/` en AGPL-3.0-or-later.
 - Matériel : Goggles 3 (zv902), Vista LT150, Goggles V1 GL150 (tests).
 - Stack : Python (analyse/PHY hors-ligne), C (runtime on-device, `tools/native/`).
+- Version courante : `0.1.0` (voir `VERSION`).
 - Statut : **ne marche pas encore.** Deux murs restent : (1) PHY + plan de données,
   (2) chiffrement média. Aucun bloc RF Vista réel n'a passé son contrôle d'intégrité,
   aucune image n'en est sortie. Ne pas prétendre le contraire.
@@ -26,14 +27,19 @@ Aucun code propriétaire DJI. Liste complète : `.gitignore`.
 ## ⚙️ Commandes & validation
 - Suite hors-ligne : `PYTHONPATH=.:lab .venv/bin/python -m pytest -q lab/tests`
   (188 tests) + les vérificateurs listés dans `README.md` § Validation.
-- CI : `.github/workflows/ci.yml` rejoue le hook anti-fuite à chaque push.
-- Hook : `.githooks/pre-commit` (activation : `git config core.hooksPath .githooks`).
+- CI : `.github/workflows/ci.yml` rejoue le hook anti-fuite à chaque push, et
+  vérifie la syntaxe Python + la cohérence de version.
+- Hook : `.githooks/pre-commit` (anti-fuite) et `.githooks/pre-push` (force-push)
+  (activation : `git config core.hooksPath .githooks`).
+- Version : `VERSION` (+ ligne README), cohérence vérifiée en CI
+  (`tools/check_version.py`). Bump au palier, pas à chaque commit.
 
 ## 🚨 Garde-fous « NE JAMAIS » (avec mécanisme)
 - Publier secrets / dumps / captures / firmware / binaires → **🔴 hook + CI** (bloquant, né du bug du 2026-12-20).
 - `git add -A`, `git add .`, `git commit -a` → **⚪ règle** : stager par chemin explicite.
 - Émettre, modifier l'émetteur, changer durablement le firmware radio → **⚪ règle** : réception seule, RAM-only.
 - Réclamer la compatibilité avant **décodage RF réel + vidéo validée** → **⚪ règle** (porte de vérité).
+- Force-push vers `main` / suppression de `main` → **🔴 hook pre-push + ruleset GitHub**.
 
 ## 🧭 Conventions
 - Langue de travail : français.
@@ -53,6 +59,7 @@ Aucun code propriétaire DJI. Liste complète : `.gitignore`.
 | Journal des versions | `README.md` |
 | Porte de release | `docs/RELEASE_GATE.md` |
 | Backlog | `docs/BACKLOG.md` |
+| Audits | `docs/AUDITS.md` |
 
 ## 📝 Style de travail
 - Topo avant de coder (choix numérotés + recommandation).
