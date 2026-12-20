@@ -181,6 +181,7 @@ static int live_mode(unsigned long max_spans) {
     vista_rx_producer *producer = queue ? vista_rx_producer_create(queue, &source.ring, source.start_tick) : NULL;
     vista_rx_consumer *consumer = queue ? vista_rx_consumer_create(queue) : NULL;
     unsigned long spans_done = 0;
+    unsigned complete = 0, losses = 0, truncated = 0;
     unsigned verified = 0;
     int rc = 1;
 
@@ -214,19 +215,30 @@ static int live_mode(unsigned long max_spans) {
             }
             vista_rx_decoder_destroy(decoder);
             decoder = NULL;
-            if (status == VISTA_SPAN_COMPLETE || status == VISTA_SPAN_LOSS) {
+            if (status == VISTA_SPAN_COMPLETE) {
+                complete += 1;
                 spans_done += 1;
                 first += span;
                 continue;
             }
-            if (status == VISTA_SPAN_TRUNCATED) { spans_done += 1; break; }
+            if (status == VISTA_SPAN_LOSS) {
+                losses += 1;
+                spans_done += 1;
+                first += span;
+                continue;
+            }
+            if (status == VISTA_SPAN_TRUNCATED) { truncated += 1; spans_done += 1; break; }
             rc = 1; /* VISTA_SPAN_ERROR */
             break;
         }
     }
 
-    printf("{\"event\":\"live_complete\",\"spans\":%lu,\"verified_transports\":%u,\"clear_frames\":0}\n",
-           spans_done, verified);
+    printf("{\"event\":\"live_complete\",\"spans\":%lu,\"complete\":%u,\"loss\":%u,\"truncated\":%u,"
+           "\"verified_transports\":%u,\"producer_overflows\":%llu,\"producer_dropped\":%llu,"
+           "\"clear_frames\":0}\n",
+           spans_done, complete, losses, truncated, verified,
+           (unsigned long long)vista_rx_producer_overflows(producer),
+           (unsigned long long)vista_rx_producer_dropped_samples(producer));
     fflush(stdout);
     vista_rx_consumer_destroy(consumer);
     vista_rx_producer_destroy(producer);
