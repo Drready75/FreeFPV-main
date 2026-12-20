@@ -171,7 +171,8 @@ static int sequence_number(const char *s, uint16_t *value) {
  * (host build) this keeps the historical no_internal_source answer. */
 static int live_mode(unsigned long max_spans) {
     vista_rx_live_source source;
-    if (!vista_rx_live_source_open(&source)) {
+    uint64_t want = max_spans ? (uint64_t)max_spans * VISTA_SPAN_MIN_SAMPLES : 0;
+    if (!vista_rx_live_source_open(&source, want)) {
         puts("{\"receiver\":\"VistaRX\",\"mode\":\"live\",\"status\":\"no_internal_source\",\"clear_frames\":0}");
         return 3;
     }
