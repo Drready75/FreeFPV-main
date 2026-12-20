@@ -93,11 +93,16 @@ $(OUT)/test_vista_rx_consumer_g3: $(CONSUMER_TEST) $(OUT)/libvista_rx_consumer_g
 vistarx-host: $(OUT)/vistarx_host
 vistarx-g3: $(OUT)/vistarx_g3
 
-$(OUT)/vistarx_host: vistarx.c $(CONSUMER_HEADERS) $(OUT)/libvista_rx_consumer_host.a
-	$(CC) $(CFLAGS) $< "$(OUT)/libvista_rx_consumer_host.a" -lz -lm -pthread -o "$@"
+# vistarx live also links the ring-follow producer and the platform live source
+# (host: no source; G3: adapter from phase 4).
+VISTARX_LIVE = vista_rx_producer.c vista_rx_live_source.c
+VISTARX_LIVE_HEADERS = vista_rx_producer.h vista_rx_live_source.h
 
-$(OUT)/vistarx_g3: vistarx.c $(CONSUMER_HEADERS) $(OUT)/libvista_rx_consumer_g3.a
-	"$(ANDROID_CC)" $(CFLAGS) $< "$(OUT)/libvista_rx_consumer_g3.a" -lz -lm -o "$@"
+$(OUT)/vistarx_host: vistarx.c $(CONSUMER_HEADERS) $(VISTARX_LIVE_HEADERS) $(VISTARX_LIVE) $(OUT)/libvista_rx_consumer_host.a
+	$(CC) $(CFLAGS) $< $(VISTARX_LIVE) "$(OUT)/libvista_rx_consumer_host.a" -lz -lm -pthread -o "$@"
+
+$(OUT)/vistarx_g3: vistarx.c $(CONSUMER_HEADERS) $(VISTARX_LIVE_HEADERS) $(VISTARX_LIVE) $(OUT)/libvista_rx_consumer_g3.a
+	"$(ANDROID_CC)" $(CFLAGS) $< $(VISTARX_LIVE) "$(OUT)/libvista_rx_consumer_g3.a" -lz -lm -o "$@"
 
 $(OUT)/test_vista_rx_frame: ../tests/test_vista_rx_frame.c vista_rx_frame.c vista_rx_frame.h
 	mkdir -p "$(OUT)"

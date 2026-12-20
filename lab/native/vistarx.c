@@ -1,6 +1,8 @@
 /* Standalone receiver diagnostics. One invocation owns one input span. */
 #define _POSIX_C_SOURCE 200809L
 #include "vista_rx_decoder.h"
+#include "vista_rx_producer.h"
+#include "vista_rx_live_source.h"
 
 #include <inttypes.h>
 #include <fcntl.h>
@@ -9,6 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <time.h>
 #include <unistd.h>
 #include <zlib.h>
 
@@ -25,6 +28,16 @@ static void report_transport(void *context, const vista_rx_transport *t) {
            "\"payload_crc32\":\"%08lx\",\"first_identical_sample\":%" PRIu64 "}\n",
            t->sample, t->mcs, t->rv, t->bytes, t->blocks, t->block_mask,
            (unsigned long)crc32(0, t->payload, (uInt)t->bytes), t->first_identical_sample);
+}
+
+static void report_live_transport(void *context, const vista_rx_transport *t) {
+    (void)context;
+    printf("{\"event\":\"verified_transport\",\"source\":\"live\",\"sample\":%" PRIu64
+           ",\"mcs\":%d,\"rv\":%d,\"bytes\":%d,\"blocks\":%d,\"block_mask\":%u,\"crc24a\":true,"
+           "\"payload_crc32\":\"%08lx\",\"first_identical_sample\":%" PRIu64 "}\n",
+           t->sample, t->mcs, t->rv, t->bytes, t->blocks, t->block_mask,
+           (unsigned long)crc32(0, t->payload, (uInt)t->bytes), t->first_identical_sample);
+    fflush(stdout);
 }
 
 static int matches_reference(void *context, uint16_t seq, const uint8_t *body, size_t bytes) {
@@ -151,8 +164,78 @@ static int sequence_number(const char *s, uint16_t *value) {
     return 1;
 }
 
+/* Live mode: feed the platform ring source through the ring-follow producer and
+ * request one 1 ms span at a time from the consumer/decoder.  A span is only
+ * published when the whole source interval passed the consumer checks; loss or
+ * truncation discards it and advances to the next span.  Without a live source
+ * (host build) this keeps the historical no_internal_source answer. */
+static int live_mode(unsigned long max_spans) {
+    vista_rx_live_source source;
+    if (!vista_rx_live_source_open(&source)) {
+        puts("{\"receiver\":\"VistaRX\",\"mode\":\"live\",\"status\":\"no_internal_source\",\"clear_frames\":0}");
+        return 3;
+    }
+
+    vista_rx_handoff *queue = vista_rx_create();
+    vista_rx_producer *producer = queue ? vista_rx_producer_create(queue, &source.ring, source.start_tick) : NULL;
+    vista_rx_consumer *consumer = queue ? vista_rx_consumer_create(queue) : NULL;
+    unsigned long spans_done = 0;
+    unsigned verified = 0;
+    int rc = 1;
+
+    if (producer && consumer) {
+        const uint32_t span = VISTA_SPAN_MIN_SAMPLES;
+        uint64_t first = 0;
+        vista_rx_decoder *decoder = NULL;
+        rc = 0;
+        for (;;) {
+            if (max_spans && spans_done >= max_spans) break;
+            if (vista_rx_producer_poll(producer) < 0) { rc = 1; break; }
+            if (!decoder) {
+                decoder = vista_rx_decoder_create(first, span, 0, report_live_transport, NULL);
+                if (!decoder ||
+                    !vista_rx_consumer_begin(consumer, first, span, 0, 1, vista_rx_decoder_on_grant, decoder)) {
+                    rc = 1;
+                    break;
+                }
+            }
+            vista_rx_span_info info;
+            vista_rx_span_status status = vista_rx_consumer_poll(consumer, 0, &info);
+            if (status == VISTA_SPAN_PENDING) {
+                struct timespec nap = {0, 1000000}; /* 1 ms */
+                nanosleep(&nap, NULL);
+                continue;
+            }
+            int ok = vista_rx_decoder_finish(decoder, status, &info);
+            if (ok) {
+                vista_rx_decode_counts counts = {0};
+                if (vista_rx_decoder_records(decoder, &counts)) verified += counts.verified_transports;
+            }
+            vista_rx_decoder_destroy(decoder);
+            decoder = NULL;
+            if (status == VISTA_SPAN_COMPLETE || status == VISTA_SPAN_LOSS) {
+                spans_done += 1;
+                first += span;
+                continue;
+            }
+            if (status == VISTA_SPAN_TRUNCATED) { spans_done += 1; break; }
+            rc = 1; /* VISTA_SPAN_ERROR */
+            break;
+        }
+    }
+
+    printf("{\"event\":\"live_complete\",\"spans\":%lu,\"verified_transports\":%u,\"clear_frames\":0}\n",
+           spans_done, verified);
+    fflush(stdout);
+    vista_rx_consumer_destroy(consumer);
+    vista_rx_producer_destroy(producer);
+    vista_rx_destroy(queue);
+    vista_rx_live_source_close(&source);
+    return rc;
+}
+
 static int usage(void) {
-    fputs("Usage: vistarx live\n"
+    fputs("Usage: vistarx live [--spans N]\n"
           "       vistarx replay [--g3rx] [--lane 0|1] [--first-slot-pilot] [--verify-frame FIRST LAST REF_DIR [--output-annexb NEW_FILE]] FILE\n"
           "       vistarx replay --packed [--verify-frame FIRST LAST REF_DIR [--output-annexb NEW_FILE]] FILE\n"
           "Default input: one paired S2 file, lane 0, +8 MHz view, second-slot pilot.\n", stderr);
@@ -160,9 +243,17 @@ static int usage(void) {
 }
 
 int main(int argc, char **argv) {
-    if (argc == 2 && !strcmp(argv[1], "live")) {
-        puts("{\"receiver\":\"VistaRX\",\"mode\":\"live\",\"status\":\"no_internal_source\",\"clear_frames\":0}");
-        return 3;
+    if (argc >= 2 && !strcmp(argv[1], "live")) {
+        unsigned long spans = 0;
+        for (int i = 2; i < argc; i++) {
+            if (!strcmp(argv[i], "--spans") && i + 1 < argc) {
+                char *end = NULL;
+                errno = 0;
+                spans = strtoul(argv[++i], &end, 10);
+                if (errno || !end || *end || spans == 0) return usage();
+            } else return usage();
+        }
+        return live_mode(spans);
     }
     if (argc < 3 || strcmp(argv[1], "replay")) return usage();
     int lane = 0, explicit_lane = 0, indexed = 0, pilot = 1, packed = 0;
