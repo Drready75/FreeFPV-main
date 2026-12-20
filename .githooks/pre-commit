@@ -1,0 +1,70 @@
+#!/bin/sh
+# ============================================================
+# FreeFPV — garde-fou anti-fuite (hook pre-commit).
+#
+# BUG FONDATEUR (2026-12-19/20) : en l'absence de .gitignore et de
+# contrôle, un « commit all » a publié sur GitHub public des dumps de
+# firmware DJI, des captures IQ et des CLÉS de session
+# (secrets/recovered_br_keys.txt, rosetta1.key, session_*.key).
+#
+# CE HOOK refuse tout commit contenant un fichier sensible, même si
+# le fichier est ignoré par .gitignore ou forcé avec `git add -f`.
+# Il tourne en local (au commit) ET en CI (au push).
+#
+# Activation (une fois par poste) :
+#     git config core.hooksPath .githooks
+# ============================================================
+
+# Source de la liste : index Git (local) ou FREEFPV_FICHIERS (CI).
+# En CI, rien n'est indexé : le workflow fournit la liste (§6.3 du guide).
+if [ -n "$FREEFPV_FICHIERS" ]; then
+    FILES="$FREEFPV_FICHIERS"
+else
+    FILES=$(git diff --cached --name-only --diff-filter=ACMR)
+fi
+
+VIOLATIONS=""
+for f in $FILES; do
+    case "$f" in
+        # Dossiers privés / artefacts / checkouts tiers
+        captures/*|dumps/*|firmware/*|secrets/*|work/*|external/*|ref/*|tinkerglass/*|qwen/*)
+            VIOLATIONS="$VIOLATIONS
+  $f" ;;
+        # Firmware, images, clés
+        *.bin|*.sig|*.img|*.elf|*.dat|*.key|*.pem|*.p12|*.jks)
+            VIOLATIONS="$VIOLATIONS
+  $f" ;;
+        # Captures RF et données de signal
+        *.iq|*.npy|*.npz|*.h264|*.264|*.raw)
+            VIOLATIONS="$VIOLATIONS
+  $f" ;;
+        # Artefacts compilés
+        *.pyc|*.pyo|*.so|*.o|*.ko)
+            VIOLATIONS="$VIOLATIONS
+  $f" ;;
+        # Médias et archives
+        *.mp4|*.png|*.jpg|*.jpeg|*.gif|*.zip|*.gz|*.tgz|*.tar)
+            VIOLATIONS="$VIOLATIONS
+  $f" ;;
+        # Scripts d'extraction de clés (privés)
+        keytest.sh|*/keytest.sh)
+            VIOLATIONS="$VIOLATIONS
+  $f" ;;
+    esac
+done
+
+if [ -n "$VIOLATIONS" ]; then
+    echo ""
+    echo "============================================================"
+    echo "REFUSÉ — garde-fou anti-fuite FreeFPV"
+    echo "Ce commit contient des fichiers qui ne doivent jamais être"
+    echo "publiés (firmware, captures RF, clés, données)."
+    echo "============================================================"
+    printf '%b\n' "$VIOLATIONS"
+    echo ""
+    echo "Corrige :  git restore --staged <fichier>   puis recommence."
+    echo "Dérogation : jamais en silence — voir le propriétaire."
+    exit 1
+fi
+
+exit 0

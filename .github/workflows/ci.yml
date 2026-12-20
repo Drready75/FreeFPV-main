@@ -1,0 +1,19 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  anti-fuite:
+    # Rejoue le garde-fou anti-fuite sur TOUS les fichiers trackés,
+    # sur la machine GitHub (que personne ne contourne).
+    # Bug fondateur : voir .githooks/pre-commit.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Garde-fou anti-fuite (tous les fichiers trackés)
+        run: |
+          export FREEFPV_FICHIERS="$(git ls-files)"
+          sh .githooks/pre-commit
