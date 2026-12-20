@@ -51,6 +51,8 @@ Aucun code propriétaire DJI. Liste complète : `.gitignore`.
 | Outillage | `tools/` |
 | Module tinkerglass (AGPL) | `integrations/tinkerglass/vista_v1_rx/` |
 | Journal des versions | `README.md` |
+| Porte de release | `docs/RELEASE_GATE.md` |
+| Backlog | `docs/BACKLOG.md` |
 
 ## 📝 Style de travail
 - Topo avant de coder (choix numérotés + recommandation).
