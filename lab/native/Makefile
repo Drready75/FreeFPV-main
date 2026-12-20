@@ -45,6 +45,16 @@ $(OUT)/libvista_rx_handoff_g3.a: $(OUT)/vista_rx_handoff_g3.o
 $(OUT)/test_vista_rx_handoff: ../tests/test_vista_rx_handoff.c $(OUT)/libvista_rx_handoff_host.a vista_rx_handoff.h
 	$(CC) $(CFLAGS) -I. -pthread "$<" "$(OUT)/libvista_rx_handoff_host.a" -o "$@"
 
+# Ring-follow producer (phase 2 of the on-device producer plan).  The host test
+# drives a synthetic ring; the hardware adapter owns the dump engine and the
+# ring mapping and is not part of this target.
+.PHONY: test-producer
+test-producer: $(OUT)/test_vista_rx_producer
+	"$<"
+
+$(OUT)/test_vista_rx_producer: ../tests/test_vista_rx_producer.c vista_rx_producer.c vista_rx_producer.h vista_rx_handoff.h $(OUT)/libvista_rx_handoff_host.a
+	$(CC) $(CFLAGS) -I. "$<" vista_rx_producer.c "$(OUT)/libvista_rx_handoff_host.a" -o "$@"
+
 # App library: handoff, compact consumer, per-span decoder and file replay; no CLI main.
 CONSUMER_SRC = vista_rx_consumer.c $(SRC) vista_rx_decoder.c vista_rx_frame.c vista_rx_records.c
 CONSUMER_HEADERS = $(HEADERS) vista_rx_consumer.h vista_rx_handoff.h vista_rx_decoder.h vista_rx_frame.h vista_rx_records.h
