@@ -164,8 +164,14 @@ static int sequence_number(const char *s, uint16_t *value) {
     return 1;
 }
 
+/* Live decode window: 8 ms.  The consumer only emits a grant whose start is at
+ * least VISTA_SPAN_MIN_SAMPLES before the end of the requested span, so a 1 ms
+ * span would accept only an offset-0 grant.  8 ms admits grants starting in
+ * the first 7 ms and still fits the 32 ms handoff pool. */
+#define VISTARX_LIVE_SPAN_SAMPLES (8u * VISTA_SPAN_MIN_SAMPLES)
+
 /* Live mode: feed the platform ring source through the ring-follow producer and
- * request one 1 ms span at a time from the consumer/decoder.  A span is only
+ * request one span at a time from the consumer/decoder.  A span is only
  * published when the whole source interval passed the consumer checks; loss or
  * truncation discards it and advances to the next span.  Without a live source
  * (host build) this keeps the historical no_internal_source answer. */
@@ -174,7 +180,7 @@ static int live_mode(unsigned long max_spans) {
     /* The USB reader can get ahead of the first poll; the producer then starts
      * at the current write cursor and skips a partial block.  Ask for two extra
      * spans so --spans N still yields N spans of data. */
-    uint64_t want = max_spans ? (uint64_t)(max_spans + 2) * VISTA_SPAN_MIN_SAMPLES : 0;
+    uint64_t want = max_spans ? (uint64_t)(max_spans + 2) * VISTARX_LIVE_SPAN_SAMPLES : 0;
     if (!vista_rx_live_source_open(&source, want)) {
         puts("{\"receiver\":\"VistaRX\",\"mode\":\"live\",\"status\":\"no_internal_source\",\"clear_frames\":0}");
         return 3;
@@ -189,7 +195,7 @@ static int live_mode(unsigned long max_spans) {
     int rc = 1;
 
     if (producer && consumer) {
-        const uint32_t span = VISTA_SPAN_MIN_SAMPLES;
+        const uint32_t span = VISTARX_LIVE_SPAN_SAMPLES;
         uint64_t first = 0;
         vista_rx_decoder *decoder = NULL;
         unsigned pending_loops = 0;
