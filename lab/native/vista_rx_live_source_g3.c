@@ -182,6 +182,7 @@ static void *g3_reader(void *arg) {
         int n = bulk_xfer(s->fd, ODJI_EP_IN, buf, want, 500);
         if (n < 0) {
             if (errno == ETIMEDOUT) continue;
+            fprintf(stderr, "g3 source: bulk IN error: %s\n", strerror(errno));
             s->failed = 1;
             break;
         }
@@ -200,11 +201,18 @@ int vista_rx_live_source_open(vista_rx_live_source *out, uint64_t want_samples) 
     g_live.fd = -1;
 
     char devpath[128];
-    if (!find_sparrow2(devpath, sizeof(devpath))) return 0;
+    if (!find_sparrow2(devpath, sizeof(devpath))) {
+        fputs("g3 source: 2ca3:1020 not found in /sys/bus/usb/devices\n", stderr);
+        return 0;
+    }
     int fd = open(devpath, O_RDWR | O_CLOEXEC);
-    if (fd < 0) return 0;
+    if (fd < 0) {
+        fprintf(stderr, "g3 source: open %s: %s\n", devpath, strerror(errno));
+        return 0;
+    }
     unsigned iface = ODJI_IFACE;
     if (ioctl(fd, USBDEVFS_CLAIMINTERFACE, &iface) < 0) {
+        fprintf(stderr, "g3 source: CLAIMINTERFACE(10): %s\n", strerror(errno));
         close(fd);
         return 0;
     }
@@ -233,11 +241,15 @@ int vista_rx_live_source_open(vista_rx_live_source *out, uint64_t want_samples) 
 
     struct odji_rsp rsp;
     if (stream_start(fd, total, ant, bw, tap, &rsp) != 0) {
+        fputs("g3 source: CMD_IQ_STREAM_RAW failed or bad reply\n", stderr);
         ioctl(fd, USBDEVFS_RELEASEINTERFACE, &iface);
         close(fd);
         free(ring);
         return 0;
     }
+    fprintf(stderr, "g3 source: %s ring=%u want=%llu bytes reply_len=%u\n",
+            devpath, (unsigned)LIVE_RING_BYTES, (unsigned long long)want_samples,
+            (unsigned)rsp.len);
 
     g_live.fd = fd;
     g_live.ring = ring;
