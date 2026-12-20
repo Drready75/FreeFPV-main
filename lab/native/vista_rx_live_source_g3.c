@@ -300,6 +300,13 @@ int vista_rx_live_source_open(vista_rx_live_source *out, uint64_t want_samples) 
 void vista_rx_live_source_close(vista_rx_live_source *source) {
     struct g3_live_state *s = source ? (struct g3_live_state *)source->adapter : NULL;
     if (!s) return;
+    /* Let the USB reader finish the requested stream before releasing the
+     * interface: stopping mid-transfer leaves the hook's USB endpoint wedged
+     * (the next commands time out).  Bounded wait. */
+    for (int i = 0; i < 2000 && s->thread_started && s->remaining > 0; ++i) {
+        struct timespec nap = {0, 1000000};
+        nanosleep(&nap, NULL);
+    }
     s->stop = 1;
     if (s->thread_started) {
         pthread_join(s->thread, NULL);
