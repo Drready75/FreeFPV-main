@@ -145,6 +145,12 @@ publish those blobs.
   time and remap transports after re-enumeration.
 - G3 temporary root ADB and the research hook are volatile. A normal G3 power
   cycle returns to stock runtime.
+- Helper scripts: `tools/g3_attach.ps1` (Windows PowerShell admin — binds and
+  attaches the G3 `2ca3:0020` to WSL through usbipd-win) then
+  `bash tools/g3_up.sh [--bringup] [--radio]` in WSL (re-enables volatile ADB root,
+  optionally re-runs the OpenDJI hook bring-up, optionally arms hold / bw 5 /
+  tune 0xa20 / gain 1). They automate the connection steps only; they do not
+  change the release-gate truth.
 
 ## Licensing
 
