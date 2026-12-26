@@ -2,10 +2,17 @@
 
 Niveau de preuve (§11.3) : ✅ vérifié dans le code · ⚠️ doc seule (à recouper) · 🔬 hypothèse.
 Une entrée soldée est **supprimée**, pas barrée. Chaque entrée porte sa prochaine action.
-Mis à jour : 2026-12-20.
+Mis à jour : 2026-12-26.
 
 ## Maintenant (plafonné à 10)
 
+- [⚠️] **Décodage live G3 (`vistarx live`).** La plomberie tourne (adaptateur usbfs
+  interface 10 → ring 8 Mo → producteur ring-follow → consumer/décodeur, spans
+  8 ms) et `live_complete` remonte `complete`/`loss`/`grants`, mais `grants` et
+  `verified_transports` restent 0. Prochaine action : capturer un snapshot `iq` dans
+  l'état armé (`za530_pro`, hold on, bw 5, tune 0xa20, gain 1, RX0) et le rejouer
+  avec `vista_iq_replay_host --upper8 --second-slot-pilot --fmt s2` ; puis relancer
+  le live. Voir `docs/G3_SESSION.md`. *(Dready75)*
 - [⚠️] **Mur 1 — PHY + plan de données.** Aucun bloc RF Vista réel n'a encore passé
   son contrôle d'intégrité. Prochaine action : reprendre la cartographie
   référence/ressources + scrambling sur les captures gain-1. *(Dready75)*

@@ -87,6 +87,7 @@ to amend itself with its own hash.
 | `direct-rf-static-and-mrc` | Hash-pins and verifies the separate RNDIS/GND command-106 UDP path, confirms CP provenance of command-104 task/signal/channel labels, rejects the float32 throughput correction, runs leakage-controlled dual-antenna MRC/QAM null tests, and adds the first conservative public X1622/X164 family lookup tool. | No coding-ready constellation or trusted CEVA string xref exists; XC4500 decoding, exact reference/resource mapping, scrambling, FEC/framing, and real-time Sparrow2 reduction remain blockers. |
 | `iq-clipping-audit` | Detects a 60x--104x pile-up at the Sparrow2 ±2047 rails, downgrades the prior dual-antenna negative result to capture-limited, adds a raw-code quality gate, and validates a frozen clipping-matched data-phase result (`M=1440`, held-out `p=0.0039`) consistent with wider DFT spreading. | Collect an unclipped, gain-controlled 2584/Bw5 dual-antenna dataset, then resolve the broad 1356--1440 transform region and recover a channel/QAM model. |
 | `plaintext-extraction-preflight` | Verifies and executes the public stock-LK/UART path, parses current fw1600 destinations without exposing key fields, extracts checksum-valid L1C/L1C2/DSP plaintext, restores stock Sparrow2, and pins receive task/RS/FFT anchors for offline tracing. | Recover exact L1C↔DSP message fields, reference/resource mapping, and a bounded post-FFT/LLR/TB export contract. |
+| `vistarx-live-path` | Adds a host-tested ring-follow producer (overrun/loss accounting), wires `vistarx live` (ring → handoff consumer → decoder, 8 ms spans), the G3 usbfs live source (interface 10, `CMD_IQ_STREAM_RAW`, 8 MiB local ring, drain on close), diagnostic counters, and WSL/Windows helper scripts to attach the G3 and re-arm ADB/hook/radio (`docs/G3_SESSION.md`). | The live path runs (`complete`/`loss` reported) but `grants` and `verified_transports` are still 0; `loss` is the 32 ms handoff queue overflowing; live decode and real-time delivery remain open. |
 
 ## Repository layout
 
@@ -150,7 +151,10 @@ publish those blobs.
   `bash tools/g3_up.sh [--bringup] [--radio]` in WSL (re-enables volatile ADB root,
   optionally re-runs the OpenDJI hook bring-up, optionally arms hold / bw 5 /
   tune 0xa20 / gain 1). They automate the connection steps only; they do not
-  change the release-gate truth.
+  change the release-gate truth. Run the attach script as
+  `powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\g3_attach.ps1`
+  (the bypass is per-process; the default execution policy blocks `.ps1`).
+  Full session runbook and known pitfalls: [`docs/G3_SESSION.md`](docs/G3_SESSION.md).
 
 ## Licensing
 

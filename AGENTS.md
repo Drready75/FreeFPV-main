@@ -55,6 +55,7 @@ Aucun code propriétaire DJI. Liste complète : `.gitignore`.
 | Chiffrement média (TX known-plaintext) | `tx-known-plaintext/README.md`, `tx-known-plaintext/RUNBOOK.md` |
 | Briques / tests | `lab/v1lab/`, `lab/tests/` |
 | Outillage | `tools/` |
+| Session G3 (attacher / armer / capturer) | `docs/G3_SESSION.md`, `tools/g3_attach.ps1`, `tools/g3_up.sh` |
 | Module tinkerglass (AGPL) | `integrations/tinkerglass/vista_v1_rx/` |
 | Journal des versions | `README.md` |
 | Porte de release | `docs/RELEASE_GATE.md` |
